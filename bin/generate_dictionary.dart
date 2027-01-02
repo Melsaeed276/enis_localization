@@ -2,7 +2,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import 'package:anas_localization/src/utils/codegen_utils.dart';
 
 // Enum for plural forms
@@ -57,41 +56,32 @@ Future<void> main(List<String> args) async {
     return;
   }
 
-  final pkgRoot = await _resolvePackageRoot();
-
-// Pick the correct package lang dir (your case: <pkg>/assets/lang)
-  final pkgLangDir = await _pickExistingDir([
-        File.fromUri(pkgRoot.resolve('assets/lang')).path, // canonical
-        File.fromUri(pkgRoot.resolve('lib/assets/lang')).path, // safety net
-      ]) ??
-      _die('❌ Could not find package lang folder. Tried:\n'
-          ' - ${File.fromUri(pkgRoot.resolve('assets/lang')).path}\n'
-          ' - ${File.fromUri(pkgRoot.resolve('lib/assets/lang')).path}');
-
   // Output to the APP by default (not the package)
   // When run from an app directory, generate in that app
   // When run from package directory, generate in example/ if it exists
   final appRoot = await _resolveAppRoot();
   final isRunningFromPackage = await _isRunningFromPackage(appRoot);
 
-  // Where to look for app overrides.
+  // Where to look for the app's translations.
+  //
+  // The locale files bundled with this package hold the catalog UI's own
+  // strings, so they must never be read here: they would end up in the app's
+  // Dictionary and be reported as missing from languages we do not bundle.
   //
   // IMPORTANT: When codegen runs from the package root, we must prefer the
   // example app's translation assets so the generated typed API matches the
   // example app's expected accessors.
   const exampleLangDir = 'example/assets/lang';
-  final envLangDirRaw = Platform.environment['APP_LANG_DIR'];
-  final envLangDir = (envLangDirRaw == null || envLangDirRaw.trim().isEmpty) ? 'assets/lang' : envLangDirRaw.trim();
+  final explicitLangDir = _explicitAppLangDir();
 
   late final List<String> appLangDirs;
-  final hasExplicitAppLangDir = envLangDirRaw != null && envLangDirRaw.trim().isNotEmpty;
   if (isRunningFromPackage) {
     // Tests and tooling can point codegen at a custom directory via APP_LANG_DIR.
-    appLangDirs = hasExplicitAppLangDir ? <String>[envLangDir] : <String>[exampleLangDir];
+    appLangDirs = <String>[explicitLangDir ?? exampleLangDir];
   } else {
     // In an actual app directory, prefer the app-provided assets, and allow
     // the example assets as a fallback when present.
-    appLangDirs = <String>[envLangDir, exampleLangDir];
+    appLangDirs = <String>[explicitLangDir ?? _defaultAppLangDir, exampleLangDir];
   }
 
   String defaultOutPath;
@@ -114,8 +104,8 @@ Future<void> main(List<String> args) async {
 
   final outPath = Platform.environment['OUTPUT_DART'] ?? defaultOutPath;
 
-  // Find supported locales - prefer user's project, then env, then fall back to package
-  List<String> supported;
+  // Find supported locales - env first, then the files in the user's project
+  final List<String> supported;
   if (Platform.environment['SUPPORTED_LOCALES'] != null &&
       Platform.environment['SUPPORTED_LOCALES']!.trim().isNotEmpty) {
     supported = Platform.environment['SUPPORTED_LOCALES']!
@@ -125,14 +115,7 @@ Future<void> main(List<String> args) async {
         .toList()
       ..sort();
   } else {
-    // Get locales from user's app project (not from package)
-    final appSupported = await _getAppSupportedLocales(appLangDirs);
-    if (appSupported.isNotEmpty) {
-      supported = appSupported;
-    } else {
-      // Fall back to package locales if no app locales found
-      supported = await _getSupportedLocales(packageLangDir: pkgLangDir);
-    }
+    supported = await _getAppSupportedLocales(appLangDirs);
   }
 
   if (supported.isEmpty) {
@@ -141,35 +124,28 @@ Future<void> main(List<String> args) async {
     );
   }
 
-  // Load+merge per locale
-  final mergedByLang = <String, Map<String, dynamic>>{};
+  // Load each locale
+  final translationsByLang = <String, Map<String, dynamic>>{};
   for (final code in supported) {
-    // Try to load from package first (as base translation)
-    final pkg = await _loadJson('$pkgLangDir/$code.json');
-
-    // Then load user's override from app
-    final app = await _loadFirstJson(appLangDirs.map((d) => '$d/$code.json').toList());
-
-    if (pkg == null && app == null) {
-      _die('❌ Locale "$code.json" not found in package or app.');
+    final translations = await _loadFirstJson(appLangDirs.map((d) => '$d/$code.json').toList());
+    if (translations == null) {
+      _die('❌ No readable "$code.json" found. Looked in: ${appLangDirs.join(', ')}');
     }
-
-    final merged = _mergeJson(pkg ?? {}, app); // app overrides package
-    mergedByLang[code] = merged;
+    translationsByLang[code] = translations;
   }
 
   // Store all language data for cross-language analysis
-  _allLanguageData = mergedByLang;
+  _allLanguageData = translationsByLang;
 
   // Validate keyset equality
-  if (!_validateSameKeysetAcrossLanguages(mergedByLang)) {
+  if (!_validateSameKeysetAcrossLanguages(translationsByLang)) {
     _die('❌ Key mismatch across languages. See warnings above.');
   }
 
   // Generate from a reference map (first locale)
   final referenceLang = supported.first;
-  final refMap = mergedByLang[referenceLang]!;
-  final enMap = mergedByLang['en'] ?? const <String, dynamic>{};
+  final refMap = translationsByLang[referenceLang]!;
+  final enMap = translationsByLang['en'] ?? const <String, dynamic>{};
 
   // Collect @skip annotations from locale JSON files
   final annotationSkipped = _collectAnnotationSkippedKeys(refMap);
@@ -271,17 +247,8 @@ Future<void> _runWatchMode(List<String> args) async {
 
 Future<List<String>> _resolveWatchDirectories() async {
   final directories = <String>{};
-  final pkgRoot = await _resolvePackageRoot();
-  final pkgLangDir = await _pickExistingDir([
-    File.fromUri(pkgRoot.resolve('assets/lang')).path,
-    File.fromUri(pkgRoot.resolve('lib/assets/lang')).path,
-  ]);
-  if (pkgLangDir != null) {
-    directories.add(pkgLangDir);
-  }
-
   final appCandidates = <String>[
-    Platform.environment['APP_LANG_DIR'] ?? 'assets/lang',
+    _explicitAppLangDir() ?? _defaultAppLangDir,
     'example/assets/lang',
   ];
   for (final candidate in appCandidates) {
@@ -775,20 +742,6 @@ String _generateParameterList(
   }).join(', ');
 }
 
-Future<Uri> _resolvePackageRoot() async {
-  // IMPORTANT: resolve something inside lib/, not bin/
-  final resolved = await Isolate.resolvePackageUri(
-    Uri.parse('package:anas_localization/anas_localization.dart'),
-  );
-  if (resolved != null) {
-    // resolved -> .../localization/lib/localization.dart
-    // package root -> parent of lib/
-    return File.fromUri(resolved).parent.parent.uri; // .../localization/
-  }
-  // Fallback: script path
-  return File.fromUri(Platform.script).parent.parent.uri;
-}
-
 /// Resolve the app root (nearest directory up from CWD that contains pubspec.yaml)
 Future<Uri> _resolveAppRoot() async {
   var dir = Directory.current;
@@ -817,35 +770,12 @@ Future<bool> _isRunningFromPackage(Uri appRoot) async {
   }
 }
 
-/// Pick the first directory path that exists, or null.
-Future<String?> _pickExistingDir(List<String> candidates) async {
-  for (final p in candidates) {
-    if (Directory(p).existsSync()) return p;
-  }
-  return null;
-}
+const _defaultAppLangDir = 'assets/lang';
 
-/// SUPPORTED_LOCALES env ("en,tr,ar") OR from filenames in packageLangDir
-Future<List<String>> _getSupportedLocales({
-  String? fromEnv,
-  required String packageLangDir,
-}) async {
-  if (fromEnv != null && fromEnv.trim().isNotEmpty) {
-    return fromEnv.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList()..sort();
-  }
-  final dir = Directory(packageLangDir);
-  if (!dir.existsSync()) _die('❌ PACKAGE_LANG_DIR not found: $packageLangDir');
-
-  final lands = dir
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.path.toLowerCase().endsWith('.json'))
-      .map((f) => f.uri.pathSegments.last.replaceAll('.json', ''))
-      .toList()
-    ..sort();
-
-  if (lands.isEmpty) _die('❌ No *.json files found in $packageLangDir');
-  return lands;
+/// The directory set through APP_LANG_DIR, or null when it is unset or blank.
+String? _explicitAppLangDir() {
+  final value = Platform.environment['APP_LANG_DIR']?.trim();
+  return (value == null || value.isEmpty) ? null : value;
 }
 
 /// Get locales that exist in the app's lang directories
@@ -886,9 +816,6 @@ Future<Map<String, dynamic>?> _loadFirstJson(List<String> candidates) async {
   }
   return null;
 }
-
-/// Merge maps: package defaults + optional app overrides
-Map<String, dynamic> _mergeJson(Map<String, dynamic> pkg, Map<String, dynamic>? app) => {...pkg, ...?app};
 
 /// Flatten a value (String or Map of Strings/Maps) into a list of string templates
 List<String> _flattenTemplates(dynamic v) {

@@ -11,86 +11,20 @@ import 'package:anas_localization/anas_localization.dart' as base;
 class Dictionary extends base.Dictionary {
   Dictionary.fromMap(Map<String, dynamic> map, {required String locale}) : super.fromMap(map, locale: locale);
 
-  /// Get localized text for "activityEmpty"
-  String get activityEmpty => getString('activityEmpty');
-
-  /// Get localized text for "activityKeyCreated"
-  String get activityKeyCreated => getString('activityKeyCreated');
-
-  /// Get localized text for "activityLocaleReviewed"
-  String get activityLocaleReviewed => getString('activityLocaleReviewed');
-
-  /// Get localized text for "activityNoteUpdated"
-  String get activityNoteUpdated => getString('activityNoteUpdated');
-
-  /// Get localized text for "activitySection"
-  String get activitySection => getString('activitySection');
-
-  /// Get localized text for "activitySourceUpdated"
-  String get activitySourceUpdated => getString('activitySourceUpdated');
-
-  /// Get localized text for "activityTargetUpdated"
-  String get activityTargetUpdated => getString('activityTargetUpdated');
-
-  /// Get localized text for "activityValueDeleted"
-  String get activityValueDeleted => getString('activityValueDeleted');
-
-  /// Get localized text for "addBranchLabel"
-  String get addBranchLabel => getString('addBranchLabel');
-
-  /// Get localized text for "addNewLocale"
-  String get addNewLocale => getString('addNewLocale');
-
-  /// Get localized text for "advancedJson"
-  String get advancedJson => getString('advancedJson');
-
-  /// Get localized text for "advancedJsonHelp"
-  String get advancedJsonHelp => getString('advancedJsonHelp');
-
-  /// Get localized text for "allTargetsReady"
-  String get allTargetsReady => getString('allTargetsReady');
-
-  /// Get localized text for "appTitle"
-  String get appTitle => getString('appTitle');
-
   /// Get localized text for "app_name"
   String get appName => getString('app_name');
 
   /// Get localized text for "app_title"
-  String get appTitle2 => getString('app_title');
+  String get appTitle => getString('app_title');
 
   /// Get localized text for "auto_currency"
   String get autoCurrency => getString('auto_currency');
-
-  /// Get localized text for "backLabel"
-  String get backLabel => getString('backLabel');
 
   /// Get localized text for "basic_demo"
   String get basicDemo => getString('basic_demo');
 
   /// Get localized text for "basic_translations"
   String get basicTranslations => getString('basic_translations');
-
-  /// Get localized text for "blockerFillBranches"
-  String get blockerFillBranches => getString('blockerFillBranches');
-
-  /// Get localized text for "blockerMissingPlaceholders"
-  String get blockerMissingPlaceholders => getString('blockerMissingPlaceholders');
-
-  /// Get localized text for "blockerTranslationEmpty"
-  String get blockerTranslationEmpty => getString('blockerTranslationEmpty');
-
-  /// Get localized text for "blockerWaitAutosave"
-  String get blockerWaitAutosave => getString('blockerWaitAutosave');
-
-  /// Get localized text for "bootstrapError"
-  String get bootstrapError => getString('bootstrapError');
-
-  /// Get localized text for "cancel"
-  String get cancel => getString('cancel');
-
-  /// Get localized text for "cannotDeleteDefaultLocale"
-  String get cannotDeleteDefaultLocale => getString('cannotDeleteDefaultLocale');
 
   /// Get localized text for "car" with pluralization
   /// Available forms: zero, one, other
@@ -129,34 +63,11 @@ class Dictionary extends base.Dictionary {
     });
   }
 
-  /// Get localized text for "catalogLanguage"
-  String get catalogLanguage => getString('catalogLanguage');
-
-  /// Get localized text for "changeDefaultLocale"
-  String get changeDefaultLocale => getString('changeDefaultLocale');
-
   /// Get localized text for "compact_numbers"
   String get compactNumbers => getString('compact_numbers');
 
-  /// Get localized text for "confirm"
-  String get confirm => getString('confirm');
-
-  /// Get localized text for "confirmCreateWithoutSource"
-  String get confirmCreateWithoutSource => getString('confirmCreateWithoutSource');
-
-  /// Get localized text for "confirmDeleteLocale"
-  /// Placeholders: locale
-  String confirmDeleteLocale({required String locale}) {
-    return getStringWithParams('confirmDeleteLocale', {
-      'locale': locale,
-    });
-  }
-
   /// Get localized text for "contact_support"
   String get contactSupport => getString('contact_support');
-
-  /// Get localized text for "contextSection"
-  String get contextSection => getString('contextSection');
 
   /// Get localized text for "count"
   /// Placeholders: count
@@ -165,15 +76,6 @@ class Dictionary extends base.Dictionary {
       'count': count,
     });
   }
-
-  /// Get localized text for "create"
-  String get create => getString('create');
-
-  /// Get localized text for "createNewString"
-  String get createNewString => getString('createNewString');
-
-  /// Get localized text for "createNewStringSubtitle"
-  String get createNewStringSubtitle => getString('createNewStringSubtitle');
 
   /// Get localized text for "currency"
   String get currency => getString('currency');
@@ -201,71 +103,14 @@ class Dictionary extends base.Dictionary {
   /// Get localized text for "date_time_formatting"
   String get dateTimeFormatting => getString('date_time_formatting');
 
-  /// Get localized text for "defaultLabel"
-  String get defaultLabel => getString('defaultLabel');
-
-  /// Get localized text for "deleteKey"
-  String get deleteKey => getString('deleteKey');
-
-  /// Get localized text for "deleteKeyConfirmation"
-  String get deleteKeyConfirmation => getString('deleteKeyConfirmation');
-
-  /// Get localized text for "deleteLocale"
-  String get deleteLocale => getString('deleteLocale');
-
-  /// Get localized text for "deleteLocaleValueConfirmation"
-  String get deleteLocaleValueConfirmation => getString('deleteLocaleValueConfirmation');
-
-  /// Get localized text for "deleteSourceValueConfirmation"
-  String get deleteSourceValueConfirmation => getString('deleteSourceValueConfirmation');
-
-  /// Get localized text for "deleteValue"
-  String get deleteValue => getString('deleteValue');
-
-  /// Get localized text for "detailsSection"
-  String get detailsSection => getString('detailsSection');
-
-  /// Get localized text for "displayOnlyLabel"
-  String get displayOnlyLabel => getString('displayOnlyLabel');
-
-  /// Get localized text for "done"
-  String get done => getString('done');
-
-  /// Get localized text for "editorLabel"
-  String get editorLabel => getString('editorLabel');
-
   /// Get localized text for "explore_all_features"
   String get exploreAllFeatures => getString('explore_all_features');
-
-  /// Get localized text for "fallbackLocaleMeta"
-  String get fallbackLocaleMeta => getString('fallbackLocaleMeta');
 
   /// Get localized text for "features_description"
   String get featuresDescription => getString('features_description');
 
   /// Get localized text for "file_size"
   String get fileSize => getString('file_size');
-
-  /// Get localized text for "filterAll"
-  String get filterAll => getString('filterAll');
-
-  /// Get localized text for "filterMissing"
-  String get filterMissing => getString('filterMissing');
-
-  /// Get localized text for "filterNeedsReview"
-  String get filterNeedsReview => getString('filterNeedsReview');
-
-  /// Get localized text for "filterReady"
-  String get filterReady => getString('filterReady');
-
-  /// Get localized text for "formatMeta"
-  String get formatMeta => getString('formatMeta');
-
-  /// Get localized text for "invalidKeyPath"
-  String get invalidKeyPath => getString('invalidKeyPath');
-
-  /// Get localized text for "invalidLocaleCode"
-  String get invalidLocaleCode => getString('invalidLocaleCode');
 
   /// Get localized text for "items_count" with pluralization
   /// Available forms: one, other
@@ -279,15 +124,6 @@ class Dictionary extends base.Dictionary {
     template = pluralMap[form] ?? pluralMap['other'] ?? pluralMap.values.first;
     return template.toString().replaceAll('{count}', count.toString());
   }
-
-  /// Get localized text for "keyPathHint"
-  String get keyPathHint => getString('keyPathHint');
-
-  /// Get localized text for "keyPathLabel"
-  String get keyPathLabel => getString('keyPathLabel');
-
-  /// Get localized text for "keysLabel"
-  String get keysLabel => getString('keysLabel');
 
   /// Get localized text for "language_code"
   String get languageCode => getString('language_code');
@@ -304,40 +140,8 @@ class Dictionary extends base.Dictionary {
   /// Get localized text for "left_to_right"
   String get leftToRight => getString('left_to_right');
 
-  /// Get localized text for "loading"
-  String get loading => getString('loading');
-
-  /// Get localized text for "localeAlreadyExists"
-  /// Placeholders: locale
-  String localeAlreadyExists({required String locale}) {
-    return getStringWithParams('localeAlreadyExists', {
-      'locale': locale,
-    });
-  }
-
-  /// Get localized text for "localeCodeHint"
-  String get localeCodeHint => getString('localeCodeHint');
-
-  /// Get localized text for "localeProgress"
-  /// Placeholders: ready, total
-  String localeProgress({required String ready, required String total}) {
-    return getStringWithParams('localeProgress', {
-      'ready': ready,
-      'total': total,
-    });
-  }
-
-  /// Get localized text for "localesSection"
-  String get localesSection => getString('localesSection');
-
   /// Get localized text for "localization_demo"
   String get localizationDemo => getString('localization_demo');
-
-  /// Get localized text for "missingLabel"
-  String get missingLabel => getString('missingLabel');
-
-  /// Get localized text for "missingRowsLabel"
-  String get missingRowsLabel => getString('missingRowsLabel');
 
   /// Get localized text for "money_args"
   /// Placeholders: name, amount, currency
@@ -349,71 +153,11 @@ class Dictionary extends base.Dictionary {
     });
   }
 
-  /// Get localized text for "namespaceLabel"
-  String get namespaceLabel => getString('namespaceLabel');
-
-  /// Get localized text for "newString"
-  String get newString => getString('newString');
-
-  /// Get localized text for "noKeys"
-  String get noKeys => getString('noKeys');
-
-  /// Get localized text for "noKeysBody"
-  String get noKeysBody => getString('noKeysBody');
-
-  /// Get localized text for "noKeysTitle"
-  String get noKeysTitle => getString('noKeysTitle');
-
-  /// Get localized text for "noNote"
-  String get noNote => getString('noNote');
-
-  /// Get localized text for "noPlaceholders"
-  String get noPlaceholders => getString('noPlaceholders');
-
-  /// Get localized text for "noResultsBody"
-  String get noResultsBody => getString('noResultsBody');
-
-  /// Get localized text for "noResultsTitle"
-  String get noResultsTitle => getString('noResultsTitle');
-
-  /// Get localized text for "noSelection"
-  String get noSelection => getString('noSelection');
-
-  /// Get localized text for "noteAutosave"
-  String get noteAutosave => getString('noteAutosave');
-
-  /// Get localized text for "noteHint"
-  String get noteHint => getString('noteHint');
-
-  /// Get localized text for "noteIndicator"
-  String get noteIndicator => getString('noteIndicator');
-
-  /// Get localized text for "noteLabel"
-  String get noteLabel => getString('noteLabel');
-
-  /// Get localized text for "noteSaved"
-  String get noteSaved => getString('noteSaved');
-
-  /// Get localized text for "notesSection"
-  String get notesSection => getString('notesSection');
-
   /// Get localized text for "number_currency_formatting"
   String get numberCurrencyFormatting => getString('number_currency_formatting');
 
-  /// Get localized text for "optionalValueLabel"
-  String get optionalValueLabel => getString('optionalValueLabel');
-
-  /// Get localized text for "overviewSection"
-  String get overviewSection => getString('overviewSection');
-
-  /// Get localized text for "pendingLabel"
-  String get pendingLabel => getString('pendingLabel');
-
   /// Get localized text for "percentage"
   String get percentage => getString('percentage');
-
-  /// Get localized text for "placeholdersLabel"
-  String get placeholdersLabel => getString('placeholdersLabel');
 
   /// Get localized text for "pluralization_demo"
   String get pluralizationDemo => getString('pluralization_demo');
@@ -421,61 +165,8 @@ class Dictionary extends base.Dictionary {
   /// Get localized text for "pre_built_language_widgets"
   String get preBuiltLanguageWidgets => getString('pre_built_language_widgets');
 
-  /// Get localized text for "projectLocales"
-  String get projectLocales => getString('projectLocales');
-
-  /// Get localized text for "queueTitle"
-  String get queueTitle => getString('queueTitle');
-
-  /// Get localized text for "readyRowsLabel"
-  String get readyRowsLabel => getString('readyRowsLabel');
-
-  /// Get localized text for "reasonNewKeyNeedsReview"
-  String get reasonNewKeyNeedsReview => getString('reasonNewKeyNeedsReview');
-
-  /// Get localized text for "reasonSourceAdded"
-  String get reasonSourceAdded => getString('reasonSourceAdded');
-
-  /// Get localized text for "reasonSourceChanged"
-  String get reasonSourceChanged => getString('reasonSourceChanged');
-
-  /// Get localized text for "reasonSourceDeleted"
-  String get reasonSourceDeleted => getString('reasonSourceDeleted');
-
-  /// Get localized text for "reasonSourceDeletedReviewRequired"
-  String get reasonSourceDeletedReviewRequired => getString('reasonSourceDeletedReviewRequired');
-
-  /// Get localized text for "reasonTargetMissing"
-  String get reasonTargetMissing => getString('reasonTargetMissing');
-
-  /// Get localized text for "reasonTargetUpdatedNeedsReview"
-  String get reasonTargetUpdatedNeedsReview => getString('reasonTargetUpdatedNeedsReview');
-
-  /// Get localized text for "refresh"
-  String get refresh => getString('refresh');
-
   /// Get localized text for "relative_time"
   String get relativeTime => getString('relative_time');
-
-  /// Get localized text for "retry"
-  String get retry => getString('retry');
-
-  /// Get localized text for "reviewPendingLocales"
-  String get reviewPendingLocales => getString('reviewPendingLocales');
-
-  /// Get localized text for "reviewPendingSuccess"
-  /// Placeholders: count
-  String reviewPendingSuccess({required String count}) {
-    return getStringWithParams('reviewPendingSuccess', {
-      'count': count,
-    });
-  }
-
-  /// Get localized text for "reviewRowsLabel"
-  String get reviewRowsLabel => getString('reviewRowsLabel');
-
-  /// Get localized text for "reviewed"
-  String get reviewed => getString('reviewed');
 
   /// Get localized text for "rich_text_demo"
   String get richTextDemo => getString('rich_text_demo');
@@ -486,110 +177,14 @@ class Dictionary extends base.Dictionary {
   /// Get localized text for "right_to_left"
   String get rightToLeft => getString('right_to_left');
 
-  /// Get localized text for "saveFailed"
-  String get saveFailed => getString('saveFailed');
-
-  /// Get localized text for "searchHint"
-  String get searchHint => getString('searchHint');
-
-  /// Get localized text for "searchLabel"
-  String get searchLabel => getString('searchLabel');
-
-  /// Get localized text for "sectionEmpty"
-  String get sectionEmpty => getString('sectionEmpty');
-
-  /// Get localized text for "selectDefaultLocale"
-  String get selectDefaultLocale => getString('selectDefaultLocale');
-
-  /// Get localized text for "selectLocaleLabel"
-  String get selectLocaleLabel => getString('selectLocaleLabel');
-
-  /// Get localized text for "selectionPlaceholderBody"
-  String get selectionPlaceholderBody => getString('selectionPlaceholderBody');
-
-  /// Get localized text for "selectionPlaceholderTitle"
-  String get selectionPlaceholderTitle => getString('selectionPlaceholderTitle');
-
   /// Get localized text for "smart_pluralization"
   String get smartPluralization => getString('smart_pluralization');
-
-  /// Get localized text for "sortAlphabetical"
-  String get sortAlphabetical => getString('sortAlphabetical');
-
-  /// Get localized text for "sortLabel"
-  String get sortLabel => getString('sortLabel');
-
-  /// Get localized text for "sortNamespace"
-  String get sortNamespace => getString('sortNamespace');
-
-  /// Get localized text for "sourceContextSection"
-  String get sourceContextSection => getString('sourceContextSection');
-
-  /// Get localized text for "sourceImpact"
-  String get sourceImpact => getString('sourceImpact');
-
-  /// Get localized text for "sourceImpactBody"
-  String get sourceImpactBody => getString('sourceImpactBody');
-
-  /// Get localized text for "sourceLabel"
-  String get sourceLabel => getString('sourceLabel');
-
-  /// Get localized text for "sourceLocaleMeta"
-  String get sourceLocaleMeta => getString('sourceLocaleMeta');
-
-  /// Get localized text for "sourcePreviewLabel"
-  String get sourcePreviewLabel => getString('sourcePreviewLabel');
-
-  /// Get localized text for "stateFileMeta"
-  String get stateFileMeta => getString('stateFileMeta');
-
-  /// Get localized text for "statusMissing"
-  String get statusMissing => getString('statusMissing');
-
-  /// Get localized text for "statusNeedsReview"
-  String get statusNeedsReview => getString('statusNeedsReview');
-
-  /// Get localized text for "statusReady"
-  String get statusReady => getString('statusReady');
-
-  /// Get localized text for "syncClean"
-  String get syncClean => getString('syncClean');
-
-  /// Get localized text for "syncDirty"
-  String get syncDirty => getString('syncDirty');
-
-  /// Get localized text for "syncError"
-  String get syncError => getString('syncError');
-
-  /// Get localized text for "syncSaved"
-  String get syncSaved => getString('syncSaved');
-
-  /// Get localized text for "syncSaving"
-  String get syncSaving => getString('syncSaving');
 
   /// Get localized text for "text_direction_rtl_support"
   String get textDirectionRtlSupport => getString('text_direction_rtl_support');
 
-  /// Get localized text for "themeDark"
-  String get themeDark => getString('themeDark');
-
-  /// Get localized text for "themeLabel"
-  String get themeLabel => getString('themeLabel');
-
-  /// Get localized text for "themeLight"
-  String get themeLight => getString('themeLight');
-
-  /// Get localized text for "themeSystem"
-  String get themeSystem => getString('themeSystem');
-
   /// Get localized text for "theme_brightness"
   String get themeBrightness => getString('theme_brightness');
-
-  /// Get localized text for "translationLabel"
-  String get translationLabel => getString('translationLabel');
-
-  /// Get localized text for "typeWarningTitle"
-  String get typeWarningTitle => getString('typeWarningTitle');
 
   /// Get localized text for "welcome"
   String get welcome => getString('welcome');
