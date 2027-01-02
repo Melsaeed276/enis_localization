@@ -25,7 +25,36 @@ jobs:
       tag_name: ${{ steps.release-please.outputs.tag_name }}
       should_publish: ${{ steps.check-publish.outputs.should_publish }}
 
+    env:
+      # jq function: is the publish checkbox ticked in this pull request? Reads only
+      # the last block added by the "Inject" step, because the rest of the body holds
+      # commit messages that could contain the same text.
+      TICKED_FN: >-
+        def ticked: .body | split("<!-- publish-opt-in -->") | length > 1 and
+        (last | split("<!-- /publish-opt-in -->")[0]
+        | test("\\A\\s*- \\[[xX]\\] Publish to pub\\.dev\\s*\\z"));
+
     steps:
+      # release-please rewrites the PR body on every push to main, which would
+      # silently untick the publish checkbox. Read it first so it can be restored.
+      # Pull requests from forks are ignored: anyone can pick their branch name
+      # and body.
+      - name: Remember publish opt-in of the open release PR
+        id: opt-in
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TICKED="$(gh pr list \
+            --state open \
+            --base main \
+            --json headRefName,isCrossRepository,body \
+            --jq "${TICKED_FN}"' [.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--")))] | any(ticked)')"
+          echo "Publish opt-in already ticked: ${TICKED}"
+          echo "ticked=${TICKED}" >> "${GITHUB_OUTPUT}"
+
       - name: Run release-please
         id: release-please
         uses: googleapis/release-please-action@v5
@@ -34,15 +63,13 @@ jobs:
           manifest-file: .release-please-manifest.json
           target-branch: main
 
-      - name: Checkout repository
-        if: ${{ steps.release-please.outputs.pr != '' }}
-        uses: actions/checkout@v7
-
       - name: Inject publish opt-in checkbox into release PR
         if: ${{ steps.release-please.outputs.pr != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           PR_PAYLOAD: ${{ steps.release-please.outputs.pr }}
+          TICKED: ${{ steps.opt-in.outputs.ticked }}
         shell: bash
         run: |
           set -euo pipefail
@@ -51,6 +78,9 @@ jobs:
 
           MARKER="<!-- publish-opt-in -->"
           CHECKBOX="- [ ] Publish to pub.dev"
+          if [[ "${TICKED}" == "true" ]]; then
+            CHECKBOX="- [x] Publish to pub.dev"
+          fi
 
           BODY="$(gh pr view "${PR_NUMBER}" --json body --jq '.body')"
 
@@ -70,6 +100,7 @@ jobs:
         if: ${{ steps.release-please.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -77,8 +108,8 @@ jobs:
           PR_NUMBER="$(gh pr list \
             --state merged \
             --base main \
-            --json number,headRefName \
-            --jq '[.[] | select(.headRefName | startswith("release-please--"))] | .[0].number')"
+            --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--")))] | .[0].number')"
 
           if [[ -z "${PR_NUMBER}" || "${PR_NUMBER}" == "null" ]]; then
             echo "No merged release-please PR found; skipping publish."
@@ -86,8 +117,8 @@ jobs:
             exit 0
           fi
 
-          PR_BODY="$(gh pr view "${PR_NUMBER}" --json body --jq '.body')"
-          if printf '%s\n' "${PR_BODY}" | grep -qE '\[x\] *Publish to pub\.dev'; then
+          TICKED="$(gh pr view "${PR_NUMBER}" --json body --jq "${TICKED_FN} ticked")"
+          if [[ "${TICKED}" == "true" ]]; then
             echo "Publish opt-in checkbox is checked in PR #${PR_NUMBER}. Will publish."
             echo "should_publish=true" >> "${GITHUB_OUTPUT}"
           else
@@ -95,13 +126,22 @@ jobs:
             echo "should_publish=false" >> "${GITHUB_OUTPUT}"
           fi
 
+  # pub.dev only accepts uploads from workflows that run on a version tag, and a
+  # tag created with GITHUB_TOKEN does not start one. Start it explicitly.
   publish:
-    name: Publish to pub.dev
+    name: Start publishing from the release tag
     needs: release-please
     if: |
       needs.release-please.outputs.release_created == 'true' &&
       needs.release-please.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      id-token: write
-      contents: read
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+      actions: write
+    steps:
+      - name: Run Release Tag Gate on the new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: gh workflow run release-tags.yml --ref "${TAG_NAME}" -f force_publish=true

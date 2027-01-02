@@ -40,7 +40,9 @@ dart run anas_localization:localization_gen --modules
 
 ## Publishing to pub.dev
 
-Releases are automated when you push a semver tag that matches `pubspec.yaml` (for example tag `v0.1.0` for version `0.1.0`).
+Release Please keeps a release PR open with the next version and changelog. Tick **Publish to pub.dev** in that PR before merging it: the merge creates the tag, then starts `.github/workflows/release-tags.yml` on that tag.
+
+You can also release by hand by pushing a semver tag that matches `pubspec.yaml` (for example tag `v0.1.0` for version `0.1.0`).
 
 ### One-time pub.dev setup (OIDC)
 
@@ -50,6 +52,8 @@ Releases are automated when you push a semver tag that matches `pubspec.yaml` (f
 4. Set repository to `Melsaeed276/anas_localization` (or your fork owner/name).
 5. Set tag pattern to `v{{version}}`.
 
-After that, pushing a matching tag runs `.github/workflows/release-tags.yml`, which validates the release, publishes to pub.dev, and creates a GitHub Release with CLI binaries.
+6. Keep publishing allowed for `workflow_dispatch` runs as well as tag pushes. Release Please starts the publish that way, as the 1.2.2 release did.
 
-Manual `workflow_dispatch` on that workflow runs validation only; OIDC publish requires a tag push.
+`release-tags.yml` validates the release, publishes to pub.dev, and adds the CLI binaries to the GitHub Release.
+
+Running it manually from `main` only validates. To publish a tag again by hand, run it from that tag with `force_publish` enabled; pub.dev rejects runs that are not on a tag.

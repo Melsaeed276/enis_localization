@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:anas_localization/src/utils/migration_validation_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,46 @@ void main() {
       );
 
       expect(report.hasFunctionalFailures, isTrue);
+    });
+
+    group('analyzeWorkspace', () {
+      const environment = 'environment:\n  sdk: ">=3.3.0 <4.0.0"\n';
+      late Directory root;
+
+      void write(String path, String content) {
+        File('${root.path}/$path')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(content);
+      }
+
+      // An app that depends on `sdk_stub`, whose only API is deprecated.
+      setUp(() {
+        root = Directory.systemTemp.createTempSync('migration_analyze_');
+        write('sdk_stub/pubspec.yaml', 'name: sdk_stub\n$environment');
+        write('sdk_stub/lib/sdk_stub.dart', "@Deprecated('Use newApi')\nvoid oldApi() {}\n");
+        write('app/pubspec.yaml', 'name: app\n${environment}dependencies:\n  sdk_stub:\n    path: ../sdk_stub\n');
+      });
+
+      tearDown(() {
+        root.deleteSync(recursive: true);
+      });
+
+      test('accepts deprecation notices, which new Flutter releases add to working apps', () async {
+        write('app/lib/app.dart', "import 'package:sdk_stub/sdk_stub.dart';\n\nvoid run() => oldApi();\n");
+
+        final step = await MigrationValidationHelper.analyzeWorkspace('${root.path}/app');
+
+        expect(step.success, isTrue, reason: step.error);
+      });
+
+      test('rejects warnings', () async {
+        write('app/lib/app.dart', "import 'dart:io';\n\nvoid run() {}\n");
+
+        final step = await MigrationValidationHelper.analyzeWorkspace('${root.path}/app');
+
+        expect(step.success, isFalse);
+        expect(step.error, contains('unused_import'));
+      });
     });
   });
 }
