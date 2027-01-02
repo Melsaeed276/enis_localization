@@ -4,6 +4,14 @@
 
 * **ci:** reset release version baseline to 1.2.x after mis-bumped 1.4.0/1.5.0 releases ([#195](https://github.com/Melsaeed276/anas_localization/issues/195))
 
+## [1.3.1](https://github.com/Melsaeed276/anas_localization/compare/v1.3.0...v1.3.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **ci:** repair release, labeler and migration validation workflows ([#216](https://github.com/Melsaeed276/anas_localization/issues/216)) ([37356b8](https://github.com/Melsaeed276/anas_localization/commit/37356b846e5d321631ad90f543bf56dc3abece05))
+* **generator:** read only the app's own translations ([#217](https://github.com/Melsaeed276/anas_localization/issues/217)) ([cecc1ca](https://github.com/Melsaeed276/anas_localization/commit/cecc1caf958c970dbdb694d30fceec511f0dc897))
+
 ## [1.3.0](https://github.com/Melsaeed276/anas_localization/compare/v1.2.2...v1.3.0) (2026-07-22)
 
 
