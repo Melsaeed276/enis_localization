@@ -1419,7 +1419,8 @@ String testTitle() => 'home.title'.tr();
           contains("import 'package:anas_localization/anas_localization.dart' as base;"),
         );
 
-        final enMap = jsonDecode(await File('assets/lang/en.json').readAsString()) as Map<String, dynamic>;
+        // From the package root, codegen reads the example app's translations.
+        final enMap = jsonDecode(await File('example/assets/lang/en.json').readAsString()) as Map<String, dynamic>;
         final sampleStringKey = enMap.entries.firstWhere((e) => e.value is String).key;
         final expectedGetterName = sanitizeDartIdentifier(sampleStringKey);
 
