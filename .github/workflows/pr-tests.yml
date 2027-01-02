@@ -67,7 +67,7 @@ jobs:
       - name: Dependency outdated check (informational)
         if: matrix.os == 'ubuntu-latest'
         continue-on-error: true
-        run: dart pub outdated --mode=null-safety
+        run: dart pub outdated
 
   test:
     name: Tests
