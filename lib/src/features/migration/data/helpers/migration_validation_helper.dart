@@ -429,14 +429,10 @@ class MigrationValidationHelper {
     }
 
     if (failureStep == null) {
-      final analyze = await _runStep(
-        'analyze',
-        command: 'flutter analyze',
-        action: () => _runCommand('flutter', ['analyze'], workingDirectory: workspace.path),
-      );
-      steps.add(analyze.step);
-      if (!analyze.step.success) {
-        failureStep = analyze.step.name;
+      final analyze = await analyzeWorkspace(workspace.path);
+      steps.add(analyze);
+      if (!analyze.success) {
+        failureStep = analyze.name;
       }
     }
 
@@ -463,6 +459,19 @@ class MigrationValidationHelper {
       warnings: warnings,
       failureStep: failureStep,
     );
+  }
+
+  /// Runs static analysis on a migrated app.
+  ///
+  /// Info-level notices do not fail the step: a new Flutter release can deprecate
+  /// APIs the app uses without anything being wrong with the migration.
+  static Future<ValidationStepReport> analyzeWorkspace(String workspacePath) async {
+    final outcome = await _runStep(
+      'analyze',
+      command: 'flutter analyze --no-fatal-infos',
+      action: () => _runCommand('flutter', ['analyze', '--no-fatal-infos'], workingDirectory: workspacePath),
+    );
+    return outcome.step;
   }
 
   static Future<_StepOutcome> _runStep(

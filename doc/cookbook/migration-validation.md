@@ -41,7 +41,7 @@ For each supported source package, the validator:
 3. runs `anas convert --from ...`
 4. runs `anas migrate --from ... --apply`
 5. runs `dart run anas_localization:localization_gen`
-6. runs `flutter analyze`
+6. runs `flutter analyze --no-fatal-infos`, so warnings and errors fail but deprecation notices do not
 7. runs `flutter test`
 
 It also records per-step timings and total time.
